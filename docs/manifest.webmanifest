@@ -1,0 +1,17 @@
+{
+  "name": "Kota Dostu İstem Sadeleştirici",
+  "short_name": "Sade İstem",
+  "description": "İstemini tarayıcıda analiz et, tekrarları ve gereksiz ayrıntıları azalt.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef5f2",
+  "theme_color": "#113b32",
+  "icons": [
+    {"src":"./ikon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"./ikon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./ikon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./ikon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

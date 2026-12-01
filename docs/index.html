@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#113b32">
+  <meta name="description" content="Claude'a göndermeden önce istemindeki tekrarları, uzun logları ve gereksiz ayrıntıları bul.">
+  <title>Kota Dostu İstem Sadeleştirici</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./ikon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ana içeriğe geç</a>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="./"><img src="./ikon.svg" width="38" height="38" alt=""> İstem Sadeleştirici</a>
+        <nav aria-label="Bölümler">
+          <a href="#kitaplik">Kitaplık</a>
+          <a href="#rehber">Kullanım rehberi</a>
+        </nav>
+      </div>
+      <h1>Kota Dostu İstem<br class="wide-break"> Sadeleştirici</h1>
+      <p>Claude’a göndermeden önce tekrarları, uzun logları ve gereksiz ayrıntıları ayıkla.</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="privacy-note"><strong>Tarayıcıda çalışır.</strong> Bu sayfa istemini sunucuya göndermez. Kalıplar yalnızca onay verirsen bu tarayıcıya kaydedilir. Claude’a yapıştırmadan önce maskelenmiş metni gözden geçir.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="editor-title">
+        <div class="section-top">
+          <h2 id="editor-title">İstemini yaz</h2>
+          <button id="example" type="button" class="secondary">Örnek doldur</button>
+        </div>
+        <label class="sr-only" for="input">İstem metni</label>
+        <textarea id="input" rows="13" maxlength="500000" placeholder="Claude’a göndermek istediğin metni buraya yapıştır…" aria-describedby="input-length"></textarea>
+        <div class="section-top actions">
+          <button id="analyze" type="button">Analiz et</button>
+          <span id="input-length" class="muted">En fazla 500.000 karakter</span>
+        </div>
+        <fieldset>
+          <legend>Otomatik sadeleştirme</legend>
+          <div id="options" class="options"></div>
+        </fieldset>
+      </section>
+      <section class="panel result" aria-labelledby="result-title">
+        <h2 id="result-title">Analiz sonucu</h2>
+        <p id="analysis-status" class="muted" role="status">İstemini yaz veya örneği doldur.</p>
+        <div id="analysis-output" hidden>
+          <dl class="stats">
+            <div><dt>Karakter</dt><dd id="characters"></dd></div>
+            <div><dt>Kelime</dt><dd id="words"></dd></div>
+            <div><dt>Satır</dt><dd id="lines"></dd></div>
+          </dl>
+          <label for="size">Kaba boyut</label>
+          <meter id="size" min="0" max="500000" value="0"></meter>
+          <p id="tokens" class="token-range"></p>
+          <p class="muted token-notice"></p>
+          <ul id="findings" class="results"></ul>
+          <button id="more-findings" class="secondary" type="button" hidden>Daha fazla işaret göster</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="preview-title">
+      <div class="section-top">
+        <h2 id="preview-title">Sadeleştirme önizlemesi</h2>
+        <button id="copy-result" type="button" class="secondary" disabled>Sonucu kopyala</button>
+      </div>
+      <p id="comparison" role="status" class="muted">Önizleme için istemini analiz et.</p>
+      <label class="sr-only" for="result">Sadeleştirilmiş istem</label>
+      <textarea id="result" rows="7" readonly></textarea>
+      <details id="changes-detail" hidden>
+        <summary id="change-count">Değişiklikler</summary>
+        <ul id="changes" class="results"></ul>
+        <button id="more-changes" class="secondary" type="button" hidden>Daha fazla değişiklik göster</button>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="claude-title">
+      <h2 id="claude-title">Claude ile kısalt</h2>
+      <p>Bu da bir mesaj harcar; tekrar kullanacağın kalıp istemler için mantıklı.</p>
+      <p class="muted">Düğme, önizlemedeki metni kişisel veri maskesiyle panoya kopyalar. Claude’da yeni bir sohbet açılır. Panodaki istemi oraya sen yapıştırırsın.</p>
+      <button id="open-claude" type="button" disabled>Claude’da aç</button>
+      <div id="manual-claude" hidden>
+        <label for="claude-prompt">Claude’a yapıştırılacak maskelenmiş istem</label>
+        <textarea id="claude-prompt" rows="5" readonly></textarea>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude’da yeni sohbet aç</a>
+      </div>
+      <details>
+        <summary>Claude’un yanıtını yapıştır</summary>
+        <form id="reply-form">
+          <label for="reply">Claude’un JSON yanıtı</label>
+          <textarea id="reply" rows="5" maxlength="100000" required></textarea>
+          <button type="submit" id="validate-reply" class="secondary" disabled>Yanıtı doğrula</button>
+        </form>
+        <p id="reply-status" role="status"></p>
+        <div id="reply-output" hidden>
+          <label for="short-prompt">Claude’un kısa istemi</label>
+          <textarea id="short-prompt" rows="5" readonly></textarea>
+          <button id="copy-reply" type="button" class="secondary">Kısa istemi kopyala</button>
+          <ul id="reply-items" class="results"></ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="kitaplik" class="panel" aria-labelledby="library-title">
+      <h2 id="library-title">Kalıp istem kitaplığı</h2>
+      <label class="check"><input id="consent" type="checkbox"> Kalıplarımı bu tarayıcıda saklamayı onaylıyorum</label>
+      <p class="muted">Onayı kaldırınca kayıtlı kalıplar silinir. İstersen önce JSON olarak dışa aktar.</p>
+      <form id="save-form">
+        <label for="template-name">Kalıp adı</label>
+        <div class="inline-form">
+          <input id="template-name" type="text" maxlength="100" required placeholder="Örn. Python hata ayıklama">
+          <button id="save-template" type="submit" disabled>Önizlemeyi kaydet</button>
+        </div>
+      </form>
+      <ul id="templates" class="results"></ul>
+      <div class="library-controls">
+        <button id="export" type="button" class="secondary" disabled>JSON dışa aktar</button>
+        <div>
+          <label for="import">JSON içe aktar (en fazla 1 MB)</label>
+          <input id="import" type="file" accept=".json,application/json" disabled>
+        </div>
+        <button id="delete-data" type="button" class="secondary">Verilerimi sil</button>
+      </div>
+    </section>
+
+    <section id="rehber" class="panel" aria-labelledby="guide-title">
+      <h2 id="guide-title">Akıllı kullanım rehberi</h2>
+      <div class="guide-grid">
+        <div>
+          <ul class="tips">
+            <li>Sohbetini planla. Ne istediğini açık ve kısa yaz, gerekli bağlamı ilk mesajda ver ve göndermeden önce metni gözden geçir.</li>
+            <li>Aynı sohbette bilgiyi yeniden yapıştırmak yerine “yukarıda verdiğim kod” diye atıf yap. İlişkili soruları tek mesajda topla. Örneğin matematik sorularını ayrı ayrı göndermek yerine bir araya getir.</li>
+            <li>Mesajın, eklerin ve mevcut sohbetin boyutu kullanımı etkiler. Research, web araması, model seçimi, efor düzeyi, artifact oluşturma veya kullanma ve çok adımlı görevler de kullanımı etkiler.</li>
+            <li>Web araması ve bağlantı getirme kullanım sınırına sayılır. Uzun bir makale bağlantısı, makalenin tamamını bağlama alabilir. Web aramasını yalnızca gerektiğinde aç.</li>
+            <li>Uzun sohbetler daha fazla kullanım gerektirebilir. İlgisiz bir konuya geçerken yeni sohbet başlat.</li>
+            <li>Projects'e yüklenen içerik önbelleğe alınır. Önbellekteki içerik yeniden kullanıldığında kullanım sınırına daha az sayılır.</li>
+            <li>Kullanım sınırı Claude’u ne kadar kullanabileceğini, uzunluk sınırı bir sohbette işleyebileceği bağlamı belirler. claude.ai, Claude Code ve Claude Desktop aynı kullanım sınırına sayılır. Sınırlar plana göre değişir ve Anthropic bunları güncelleyebilir. Kullanım ayrıntıları sunuluyorsa Ayarlar &gt; Kullanım (Settings &gt; Usage) bölümünde görünür.</li>
+          </ul>
+        </div>
+        <div class="checklist">
+          <h3>Göndermeden önce kontrol listesi</h3>
+          <label class="check"><input type="checkbox"> Amaç ilk cümlede mi?</label>
+          <label class="check"><input type="checkbox"> İlişkili sorular tek mesajda mı?</label>
+          <label class="check"><input type="checkbox"> Gereksiz log çıkarıldı mı?</label>
+          <label class="check"><input type="checkbox"> Bu konu yeni sohbet gerektiriyor mu?</label>
+          <label class="check"><input type="checkbox"> Web araması gerekli mi?</label>
+        </div>
+      </div>
+      <p class="muted">2026-12-01'de kontrol edildi</p>
+      <ul class="source-links">
+        <li><a href="https://support.claude.com/en/articles/9797557-usage-limit-best-practices">Claude Yardım Merkezi · Kullanım sınırı ipuçları</a></li>
+        <li><a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work">Claude Yardım Merkezi · Kullanım ve uzunluk sınırları</a></li>
+      </ul>
+    </section>
+    <p id="status" role="status" class="status" hidden></p>
+    <div id="manual-copy" class="panel" hidden>
+      <label for="copy-text">Elle kopyalamak için seçili metin</label>
+      <textarea id="copy-text" rows="4" readonly></textarea>
+    </div>
+  </main>
+  <footer class="wrap">
+    <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+    <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+  </footer>
+</body>
+</html>
