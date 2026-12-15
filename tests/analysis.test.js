@@ -138,3 +138,27 @@ test('belirsiz istek yalnızca istek kalıbı yoksa işaretlenir', () => {
   }
   assert.deepEqual(analyze('Termodinamiğin ikinci yasası entropi').findings.map(item => item.kind), ['unclear']);
 });
+
+test('loglardaki anahtar, parola ve kullanıcı adı maskelenir; kod adları dokunulmaz', async () => {
+  const { maskPersonalData } = await import('../docs/lib/analyze.js');
+  const cases = [
+    ['export OPENAI_API_KEY=sk-proj-abc123def456ghi789', 'export OPENAI_API_KEY=[MASKELENDİ]'],
+    ['Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc', 'Authorization: Bearer [MASKELENDİ]'],
+    ['postgres://admin:Sifre123@localhost:5432/db', 'postgres://admin:[MASKELENDİ]@localhost:5432/db'],
+    ['C:\\Users\\kurgu.ogrenci\\Desktop\\odev.py', 'C:\\Users\\[MASKELENDİ]\\Desktop\\odev.py'],
+    ['/home/kurgu/proje/main.py', '/home/[MASKELENDİ]/proje/main.py'],
+    ['Şifresi: kedi1234', 'Şifresi: [MASKELENDİ]'],
+    ['SECRET_KEY = "django-insecure-abc"', 'SECRET_KEY = "[MASKELENDİ]"'],
+    ['AKIAIOSFODNN7EXAMPLE', '[MASKELENDİ]'],
+  ];
+  for (const [input, output] of cases) assert.equal(maskPersonalData(input), output, input);
+  for (const input of ['tokenizer = AutoTokenizer.from_pretrained(x)', 'max_tokens: 1024', 'DB_PASSWORD=****',
+    'api_key: <ANAHTARINIZ>', 'passwordInput.value', 'https://example.com/path']) assert.equal(maskPersonalData(input), input, input);
+});
+
+test('gizli anahtar taraması büyük girdide hızlı kalır', async () => {
+  const { personalData } = await import('../docs/lib/analyze.js');
+  const started = performance.now();
+  personalData('a'.repeat(250_000) + ' token_token_token'.repeat(10_000));
+  assert.ok(performance.now() - started < 1000);
+});

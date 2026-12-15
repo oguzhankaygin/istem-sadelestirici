@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'istem-sadelestirici-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const SITE_FILES = [
   './', './index.html', './style.css', './app.js',
   './manifest.webmanifest', './ikon.svg', './sw.js',

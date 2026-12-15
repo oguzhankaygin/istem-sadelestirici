@@ -17,12 +17,28 @@ const privatePatterns = [
   ['Telefon', /(?<![\p{L}\p{N}])(?:\+\d{1,3}[ .-]?(?:\(\d{2,4}\)|\d)(?:[ .-]?\d){6,13}|(?:0[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{2}[ .-]?\d{2})(?![\p{L}\p{N}])/gu],
 ];
 
+// Öğrencilerin yapıştırdığı log ve kodlarda sık kalan sırlar. 1. grup varsa yalnızca o kısım maskelenir.
+const secretPatterns = [
+  ['Gizli anahtar / token', /(?<![\w-])(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|xox[abprs]-[A-Za-z0-9-]{10,}|eyJ[\w-]{10,}\.[\w-]{5,}\.[\w-]{3,})/gdu],
+  ['Gizli anahtar / token', /\bBearer[ \t]+([A-Za-z0-9._~+/=-]{8,})/gdu],
+  ['Parola veya anahtar değeri', /(?<![\p{L}\p{N}_])[\w-]{0,30}(?:api[_-]?key|secret|token|passw(?:or)?d|pwd|şifre|parola)(?:si|sı|[_-]?key)?["']?[ \t]*[:=][ \t]*["']?([^\s"',;]{4,})/gdiu],
+  ['Bağlantı adresindeki parola', /[a-z][a-z0-9+.-]{1,20}:\/\/[^\s:/@]{1,64}:([^\s@/]{1,128})@/gdiu],
+  ['Dosya yolundaki kullanıcı adı', /(?:\/home\/|\/Users\/|\b[A-Za-z]:\\Users\\)([^\\/\s]{1,64})/gdu],
+];
+
 export function personalData(text) {
   const matches = [];
   for (const [kind, pattern] of privatePatterns) {
     if (kind === 'E-posta' ? !text.includes('@') : !/[0-9]/u.test(text)) continue;
     for (const match of text.matchAll(pattern)) {
       matches.push({ kind, start: match.index, end: match.index + match[0].length, replacement: '[MASKELENDİ]' });
+    }
+  }
+  for (const [kind, pattern] of secretPatterns) {
+    for (const match of text.matchAll(pattern)) {
+      const [start, end] = match.indices[1] ?? match.indices[0];
+      if (/^(?:\*+|x+|\.{3}|<[^>]*>|\[MASKELENDİ\]|null|none|true|false|undefined|\\d+)$/iu.test(text.slice(start, end))) continue;
+      matches.push({ kind, start, end, replacement: '[MASKELENDİ]' });
     }
   }
   const ordered = matches.sort((a, b) => a.start - b.start || b.end - a.end);

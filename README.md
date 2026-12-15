@@ -14,7 +14,7 @@ Onay verirsen kalıplarına ad verebilir, bunları yerel kitaplıktan kopyalayab
 
 ## Gizlilik
 
-Analiz, maskeleme ve yanıt doğrulama tarayıcıda çalışır. İstemler otomatik gönderilmez. Yalnızca onayla yerel kitaplık ve onay tercihi kaydedilir. **Verilerimi sil** düğmesi yerel kayıtları ve açık sayfadaki metinleri temizler. Pano ve dışa aktardığın JSON dosyaları tarayıcıdaki kitaplıktan ayrı tutulur.
+Analiz, maskeleme ve yanıt doğrulama tarayıcıda çalışır. Maskeleme e-posta, telefon, IBAN ve T.C. kimlik numarası adaylarının yanında loglarda kalan API anahtarlarını, tokenları, parolaları, bağlantı adresindeki parolayı ve dosya yolundaki kullanıcı adını da yakalar; yine de göndermeden önce metni kendin gözden geçir. İstemler otomatik gönderilmez. Yalnızca onayla yerel kitaplık ve onay tercihi kaydedilir. **Verilerimi sil** düğmesi yerel kayıtları ve açık sayfadaki metinleri temizler. Pano ve dışa aktardığın JSON dosyaları tarayıcıdaki kitaplıktan ayrı tutulur.
 
 ## Yerel çalıştırma
 
