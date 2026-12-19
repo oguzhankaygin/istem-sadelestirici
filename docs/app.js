@@ -1,3 +1,4 @@
+import { metinCoz, dosyalariBirlestir, BAYT_SINIRI } from './lib/dosya.js';
 import { analyze, excerpt, stats, TOKEN_NOTICE } from './lib/analyze.js';
 import { simplify, transformations } from './lib/simplify.js';
 import { prepareClaude, parseClaudeReply } from './lib/claude.js';
@@ -133,7 +134,61 @@ function runAnalysis() {
   }
 }
 
+const filePicker = byId('open-files');
+const fileStatus = byId('file-status');
+let fileRequest = 0;
+
+filePicker.addEventListener('change', async () => {
+  const files = Array.from(filePicker.files);
+  filePicker.value = '';
+  if (!files.length) return;
+  const request = ++fileRequest;
+  fileStatus.textContent = '';
+  if (input.value && !confirm('Seçilen dosyalar mevcut istemin yerini alacak. Devam edilsin mi?')) return;
+
+  fileStatus.textContent = 'Dosyalar okunuyor…';
+  const parts = [];
+  const encodings = new Set();
+  let kalan = BAYT_SINIRI;
+  let kesilen = 0;
+  let atlanan = 0;
+  for (const file of files) {
+    if (kalan <= 0) {
+      atlanan++;
+      continue;
+    }
+    const kesik = file.size > kalan;
+    let buffer;
+    try {
+      buffer = await file.slice(0, kalan).arrayBuffer();
+    } catch {
+      if (request === fileRequest) fileStatus.textContent = 'Dosya okunamadı. Tekrar dene.';
+      return;
+    }
+    if (request !== fileRequest) return;
+    kalan -= buffer.byteLength;
+    if (kesik) kesilen++;
+    try {
+      const { metin, kodlama } = metinCoz(new Uint8Array(buffer), { kesik });
+      parts.push({ ad: file.name, metin });
+      encodings.add(kodlama);
+    } catch (error) {
+      fileStatus.textContent = `${file.name}: ${error.message}`;
+      return;
+    }
+  }
+  const { metin, atilan } = dosyalariBirlestir(parts);
+  input.value = metin;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  fileStatus.textContent = `${format(parts.length)} dosya açıldı. Analiz için “Analiz et” düğmesine bas.`
+    + (encodings.has('windows-1254') ? ' Bazı dosyalar Windows Türkçe (windows-1254) kodlamasıyla okundu.' : '')
+    + (atilan || kesilen || atlanan ? ' 500.000 karakter sınırı aşıldığı için metnin sonu atıldı.' : '')
+    + (atlanan ? ` ${format(atlanan)} dosya hiç açılmadı.` : '');
+});
+
 function resetAnalysis() {
+  fileRequest++;
+  fileStatus.textContent = '';
   previousAnalysis = undefined;
   findings = [];
   changes = [];

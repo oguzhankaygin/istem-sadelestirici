@@ -6,7 +6,7 @@
 
 ## Kullanım
 
-1. **Çevrimdışı kural modu.** İstemini yaz veya **Örnek doldur** düğmesini kullan. Analiz işaretlerini incele, istediğin sadeleştirmeleri işaretle, önce ve sonrayı karşılaştır, sonucu kopyala.
+1. **Çevrimdışı kural modu.** İstemini yaz veya **Örnek doldur** düğmesini kullan. **Dosyadan aç** ile bir veya daha fazla metin, kod ya da log dosyasını doğrudan tarayıcıda açabilirsin. Analiz işaretlerini incele, istediğin sadeleştirmeleri işaretle, önce ve sonrayı karşılaştır, sonucu kopyala.
 2. **Claude’da aç.** Araç maskelenmiş metinden bir kısaltma isteği hazırlar ve panoya kopyalar. Kendi hesabınla açılan sohbete yapıştır. Pano erişimi yoksa hazırlanmış istemi elle kopyala. Bu işlemin Claude’da bir mesaj harcadığını göz önünde bulundur.
 3. **Claude’un yanıtını yapıştır.** Dönen JSON’u bu sayfaya yapıştırıp doğrula. Araç kaynak metinde birebir bulunmayan alıntıları atar ve kısa istemin kaynak uzunluğunu aştığı durumlarda uyarır.
 

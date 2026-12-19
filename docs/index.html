@@ -38,6 +38,9 @@
         </div>
         <label class="sr-only" for="input">İstem metni</label>
         <textarea id="input" rows="13" maxlength="500000" placeholder="Claude’a göndermek istediğin metni buraya yapıştır…" aria-describedby="input-length"></textarea>
+        <label for="open-files">Dosyadan aç</label>
+        <input id="open-files" type="file" multiple aria-describedby="file-status">
+        <p id="file-status" class="muted" role="status"></p>
         <div class="section-top actions">
           <button id="analyze" type="button">Analiz et</button>
           <span id="input-length" class="muted">En fazla 500.000 karakter</span>

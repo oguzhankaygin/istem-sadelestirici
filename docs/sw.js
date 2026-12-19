@@ -1,9 +1,9 @@
 const CACHE_PREFIX = 'istem-sadelestirici-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const SITE_FILES = [
   './', './index.html', './style.css', './app.js',
   './manifest.webmanifest', './ikon.svg', './sw.js',
-  './lib/analyze.js', './lib/simplify.js', './lib/claude.js', './lib/library.js', './lib/example.js',
+  './lib/analyze.js', './lib/simplify.js', './lib/claude.js', './lib/library.js', './lib/example.js', './lib/dosya.js',
 ];
 const PNG_FILES = ['./ikon-192.png', './ikon-512.png'];
 

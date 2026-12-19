@@ -80,7 +80,7 @@ test('service worker önbellek listesi, manifest simgeleri ve tüm yerel yollar 
   const { files, png, cacheName } = vm.runInNewContext(
     worker + '\n({ files: SITE_FILES, png: PNG_FILES, cacheName: CACHE_NAME })', { self: fakeSelf },
   );
-  assert.equal(cacheName, 'istem-sadelestirici-v2');
+  assert.equal(cacheName, 'istem-sadelestirici-v3');
   assert.deepEqual([...png], optionalIcons);
   for (const file of files) assert.ok(existsSync(docs(file)), file);
   const manifest = JSON.parse(readFileSync(docs('manifest.webmanifest'), 'utf8'));
@@ -146,7 +146,7 @@ test('service worker PNG yokken kurulur ve etkinleşirken yalnızca eski proje �
         addAll: files => calls.push([...files]),
         put: file => calls.push(file),
       }),
-      keys: async () => ['istem-sadelestirici-v2', 'istem-sadelestirici-v1', 'diger-arac-v1'],
+      keys: async () => ['istem-sadelestirici-v3', 'istem-sadelestirici-v2', 'istem-sadelestirici-v1', 'diger-arac-v1'],
       delete: key => calls.push(key),
     },
     fetch: async path => new Response(null, { status: path.endsWith('192.png') ? 200 : 404 }),
@@ -159,7 +159,8 @@ test('service worker PNG yokken kurulur ve etkinleşirken yalnızca eski proje �
   await dispatch('install');
   assert.ok(calls[0].includes('./'));
   assert.ok(calls[0].includes('./app.js'));
+  assert.ok(calls[0].includes('./lib/dosya.js'));
   assert.deepEqual(calls.slice(1), ['./ikon-192.png', 'skipWaiting']);
   await dispatch('activate');
-  assert.deepEqual(calls.slice(3), ['istem-sadelestirici-v1', 'claim']);
+  assert.deepEqual(calls.slice(3), ['istem-sadelestirici-v2', 'istem-sadelestirici-v1', 'claim']);
 });
